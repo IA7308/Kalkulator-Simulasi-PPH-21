@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi PPh 21 - Kalkulator Pajak</title>
+    <meta property="og:title" content="Hitung Pajakmu Gratis!" />
+    <meta property="og:description" content="Simulasi PPh 21 sederhana, cuma 1 menit." />
+    <!-- CSS Tailwind dari CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-4">
+    <div class="max-w-md mx-auto bg-white p-6 rounded-lg shadow-lg">
+        <h1 class="text-xl font-bold mb-4">Kalkulator PPh 21 Simulasi</h1>
+        <p class="text-sm mb-4">Estimasi pajak penghasilan Anda. Hasil tidak mengikat.</p>
+        <!-- Form -->
+        <label>Gaji Bruto per Bulan (Rp)</label>
+        <input type="number" id="gaji" class="w-full border p-2 rounded mb-3" placeholder="8000000">
+        
+        <label>Status PTKP</label>
+        <select id="ptkp" class="w-full border p-2 rounded mb-3">
+            <option value="TK0">TK/0 (Tidak Kawin, 0 tanggungan)</option>
+            <option value="TK1">TK/1 (Tidak Kawin, 1 tanggungan)</option>
+            <option value="K0">K/0 (Kawin, 0 tanggungan)</option>
+            <option value="K1">K/1 (Kawin, 1 tanggungan)</option>
+            <option value="K2">K/2 (Kawin, 2 tanggungan)</option>
+            <option value="K3">K/3 (Kawin, 3 tanggungan)</option>
+        </select>
+
+        <label>Iuran Pensiun per Bulan (jika ada)</label>
+        <input type="number" id="pensiun" class="w-full border p-2 rounded mb-4" placeholder="100000">
+
+        <button onclick="hitungPajak()" class="bg-blue-600 text-white w-full py-2 rounded font-semibold hover:bg-blue-700">Hitung Pajak</button>
+
+        <div id="hasil" class="mt-6 hidden bg-blue-50 p-4 rounded"></div>
+    </div>
+
+    <script>
+        // Data PTKP (setahun)
+        const ptkpValues = {
+            TK0: 54000000,
+            TK1: 58500000,
+            K0: 58500000,
+            K1: 63000000,
+            K2: 67500000,
+            K3: 72000000
+        };
+
+        function hitungPajak() {
+            const gajiBulanan = parseFloat(document.getElementById('gaji').value) || 0;
+            const status = document.getElementById('ptkp').value;
+            const pensiunBulan = parseFloat(document.getElementById('pensiun').value) || 0;
+
+            const gajiSetahun = gajiBulanan * 12;
+            const biayaJabatan = Math.min(gajiSetahun * 0.05, 6000000);
+            const pensiunSetahun = pensiunBulan * 12;
+            const neto = gajiSetahun - biayaJabatan - pensiunSetahun;
+            const ptkp = ptkpValues[status];
+            const pkp = Math.max(0, neto - ptkp);
+
+            // Hitung tarif progresif
+            let pph = 0;
+            if (pkp <= 60000000) {
+                pph = pkp * 0.05;
+            } else if (pkp <= 250000000) {
+                pph = 60000000 * 0.05 + (pkp - 60000000) * 0.15;
+            } else if (pkp <= 500000000) {
+                pph = 60000000 * 0.05 + 190000000 * 0.15 + (pkp - 250000000) * 0.25;
+            } else if (pkp <= 5000000000) {
+                pph = 60000000 * 0.05 + 190000000 * 0.15 + 250000000 * 0.25 + (pkp - 500000000) * 0.30;
+            } else {
+                pph = 60000000 * 0.05 + 190000000 * 0.15 + 250000000 * 0.25 + 4500000000 * 0.30 + (pkp - 5000000000) * 0.35;
+            }
+
+            const pphBulan = pph / 12;
+
+            // Tampilkan hasil
+            const hasilDiv = document.getElementById('hasil');
+            hasilDiv.classList.remove('hidden');
+            hasilDiv.innerHTML = `
+                <p class="font-semibold mb-2">Estimasi PPh 21 terutang:</p>
+                <p class="text-lg font-bold text-blue-700">Rp ${pphBulan.toLocaleString('id-ID', {maximumFractionDigits:0})} /bulan</p>
+                <p class="text-xs mt-2 text-gray-600">Ini simulasi kasar, tidak termasuk potongan lain.</p>
+                <div class="mt-4 space-y-2">
+                    <a href="https://cvsolusikita.com/pendapatan-bunga-dan-hadiah/pph-bunga-hadiah-simulasi-konsultan-pajak-bandung-cv-solusi-kita/" target="_blank" rel="noopener" class="block text-center bg-green-500 text-white py-2 px-4 rounded hover:bg-green-600">Baca Panduan Lengkap PPh 21</a>
+                    <a href="https://cvsolusikita.com/konsultasi-pajak/" target="_blank" rel="noopener" class="block text-center border border-green-500 text-green-600 py-2 px-4 rounded hover:bg-green-50">Konsultasi Pajak Gratis</a>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
